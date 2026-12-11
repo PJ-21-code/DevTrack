@@ -1,12 +1,12 @@
 import { useState } from "react";
 
-const priorities = ["Low", "Medium", "High", "Critical"];
+const priorities = ["Low", "Medium", "High"];
 const initialValues = {
   title: "",
   description: "",
   assignee: "",
   priority: "Medium",
-  status: "Open",
+  status: "To Do",
 };
 
 export default function IssueForm({ issue, onSubmit, onCancel }) {
@@ -90,9 +90,9 @@ export default function IssueForm({ issue, onSubmit, onCancel }) {
           <label>
             Status
             <select name="status" value={values.status} onChange={updateField}>
-              <option>Open</option>
+              <option>To Do</option>
               <option>In Progress</option>
-              <option>Resolved</option>
+              <option>Done</option>
             </select>
           </label>
         )}

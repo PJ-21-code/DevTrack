@@ -6,10 +6,10 @@ DevTrack is a lightweight issue tracker for developers to report, prioritize, as
 
 - Register and sign in with an email, password, and display name.
 - Create, view, update, and delete issues; assign a developer using a text field.
-- Prioritize issues as Low, Medium, High, or Critical.
-- Track issues as Open, In Progress, or Resolved.
-- Search by title or description and filter by status and priority.
-- See total, open, in-progress, and resolved issue counts.
+- Prioritize issues as Low, Medium, or High.
+- Track issues as To Do, In Progress, or Done.
+- Search by title, description, or assignee and filter by status and priority.
+- See total, To Do, In Progress, and Done issue counts.
 - Keep each user's issues private with backend ownership checks.
 
 ## Technology and architecture
@@ -82,7 +82,7 @@ All endpoints are prefixed with `/api`. Protected routes require `Authorization:
 | DELETE | `/issues/:id` | Yes | Delete an owned issue |
 | GET | `/health` | No | Check API availability |
 
-Issue fields are `title`, `description`, `assignee`, `priority`, and `status`. The server validates values and scopes every issue read, update, and delete to the authenticated user. Invalid input returns 400, unauthenticated requests 401, missing or non-owned issues 404, duplicate registration 409, and unexpected server errors a generic 500 response.
+Issue fields are `title`, `description`, `assignee`, `priority`, and `status`. Priority is `Low`, `Medium`, or `High`; status is `To Do`, `In Progress`, or `Done`. The server validates values and scopes every issue read, update, and delete to the authenticated user. Invalid input returns 400, unauthenticated requests 401, missing or non-owned issues 404, duplicate registration 409, and unexpected server errors a generic 500 response.
 
 ## Tests and documentation
 

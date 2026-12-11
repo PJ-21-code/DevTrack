@@ -10,11 +10,11 @@ export default function IssueFilters({
   return (
     <section className="filter-bar" aria-label="Search and filter issues">
       <label className="search-field">
-        <span className="sr-only">Search title or description</span>
+        <span className="sr-only">Search title, description, or assignee</span>
         <span aria-hidden="true" className="search-icon">⌕</span>
         <input
           type="search"
-          placeholder="Search issues…"
+          placeholder="Search title, description, or assignee…"
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
         />
@@ -23,9 +23,9 @@ export default function IssueFilters({
         <span className="sr-only">Filter by status</span>
         <select value={status} onChange={(event) => onStatusChange(event.target.value)}>
           <option value="">All statuses</option>
-          <option>Open</option>
+          <option>To Do</option>
           <option>In Progress</option>
-          <option>Resolved</option>
+          <option>Done</option>
         </select>
       </label>
       <label>
@@ -35,7 +35,6 @@ export default function IssueFilters({
           <option>Low</option>
           <option>Medium</option>
           <option>High</option>
-          <option>Critical</option>
         </select>
       </label>
       {(search || status || priority) && (

@@ -1,9 +1,9 @@
 import IssueCard from "./IssueCard";
 
 const columns = [
-  { status: "Open", marker: "blue" },
+  { status: "To Do", marker: "blue" },
   { status: "In Progress", marker: "amber" },
-  { status: "Resolved", marker: "green" },
+  { status: "Done", marker: "green" },
 ];
 
 export default function KanbanBoard({ issues, onEdit, onDelete, onStatusChange }) {

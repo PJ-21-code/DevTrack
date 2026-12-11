@@ -49,7 +49,8 @@ export default function Dashboard({ session, onLogout }) {
       const matchesSearch =
         !query ||
         issue.title.toLowerCase().includes(query) ||
-        issue.description.toLowerCase().includes(query);
+        issue.description.toLowerCase().includes(query) ||
+        issue.assignee.toLowerCase().includes(query);
       return (
         matchesSearch &&
         (!statusFilter || issue.status === statusFilter) &&

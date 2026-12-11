@@ -1,4 +1,4 @@
-const statuses = ["Open", "In Progress", "Resolved"];
+const statuses = ["To Do", "In Progress", "Done"];
 
 export default function IssueCard({ issue, onEdit, onDelete, onStatusChange }) {
   return (

@@ -1,16 +1,16 @@
 const cards = [
   { key: "total", label: "Total issues", color: "slate" },
-  { key: "open", label: "Open", color: "blue" },
+  { key: "toDo", label: "To Do", color: "blue" },
   { key: "inProgress", label: "In progress", color: "amber" },
-  { key: "resolved", label: "Resolved", color: "green" },
+  { key: "done", label: "Done", color: "green" },
 ];
 
 export default function StatsCards({ issues }) {
   const stats = {
     total: issues.length,
-    open: issues.filter((issue) => issue.status === "Open").length,
+    toDo: issues.filter((issue) => issue.status === "To Do").length,
     inProgress: issues.filter((issue) => issue.status === "In Progress").length,
-    resolved: issues.filter((issue) => issue.status === "Resolved").length,
+    done: issues.filter((issue) => issue.status === "Done").length,
   };
 
   return (

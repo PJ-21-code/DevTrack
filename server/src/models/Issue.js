@@ -22,13 +22,13 @@ const issueSchema = new mongoose.Schema(
     },
     priority: {
       type: String,
-      enum: ["Low", "Medium", "High", "Critical"],
+      enum: ["Low", "Medium", "High"],
       default: "Medium",
     },
     status: {
       type: String,
-      enum: ["Open", "In Progress", "Resolved"],
-      default: "Open",
+      enum: ["To Do", "In Progress", "Done"],
+      default: "To Do",
     },
     owner: {
       type: mongoose.Schema.Types.ObjectId,

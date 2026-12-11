@@ -1,6 +1,6 @@
 # CodeZero development activities
 
-This log records work and checks actually performed in this development session. The implementation and verification were done with CodeZero assistance in the DevTrack checkout; the listed commands and HTTP checks are the independent evidence. Issue/browser workflows remain explicitly unverified.
+This log records work and checks actually performed in this development session. The implementation and verification were done with CodeZero assistance in the DevTrack checkout; the listed commands and HTTP checks are the independent evidence. Browser workflows remain explicitly unverified.
 
 ## 1. Client/server foundation
 
@@ -17,8 +17,8 @@ This log records work and checks actually performed in this development session.
 ## 3. Issue API and ownership
 
 - **CodeZero assistance:** Added the Issue model, field validation, REST CRUD routes, owner-scoped lookups, and tests for validation, CRUD, and cross-account isolation.
-- **Independent verification:** Backend test command passed all runnable request checks; `npm --prefix server audit` reported zero vulnerabilities. The database-dependent CRUD and cross-user tests were skipped due to missing MongoDB test configuration.
-- **Outcome:** Validation and authorization paths are present; real database-backed ownership behavior is not yet independently verified.
+- **Independent verification:** `npm.cmd --prefix server test` passed all 17 backend tests, including MongoDB-backed CRUD and cross-user isolation cases. The suite verified the exact `devtrack_test` database before cleanup.
+- **Outcome:** API-level CRUD, validation, and ownership checks passed against the isolated database. Browser workflows remain for frontend verification.
 
 ## 4. Dashboard and workflow integration
 
@@ -35,4 +35,4 @@ An independent security review and code review found several issues, which were 
 - The README now documents production build/start commands. Backend tests include deleted-account token coverage and are serialized to prevent auth/issue test suites from clearing the same isolated database concurrently.
 - The security review could not run dependency audit itself, so it was checked in this workspace: `npm --prefix server audit` and `npm --prefix client audit` each reported zero vulnerabilities.
 
-Issue CRUD/ownership integration tests and browser workflows remain unverified in this Phase 2 run. Authentication integration tests used the configured isolated `devtrack_test` database.
+Backend authentication and issue integration suites passed against the configured isolated `devtrack_test` database. Browser workflows remain unverified.

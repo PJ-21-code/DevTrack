@@ -6,8 +6,8 @@ const requireAuth = require("../middleware/auth");
 
 const router = express.Router();
 const allowedFields = new Set(["title", "description", "assignee", "priority", "status"]);
-const priorities = new Set(["Low", "Medium", "High", "Critical"]);
-const statuses = new Set(["Open", "In Progress", "Resolved"]);
+const priorities = new Set(["Low", "Medium", "High"]);
+const statuses = new Set(["To Do", "In Progress", "Done"]);
 
 function validateIssueInput(body, partial = false) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -30,14 +30,14 @@ function validateIssueInput(body, partial = false) {
     const value = body[field];
     if (field === "priority") {
       if (!priorities.has(value)) {
-        return { error: "Priority must be Low, Medium, High, or Critical." };
+        return { error: "Priority must be Low, Medium, or High." };
       }
       values[field] = value;
       continue;
     }
     if (field === "status") {
       if (!statuses.has(value)) {
-        return { error: "Status must be Open, In Progress, or Resolved." };
+        return { error: "Status must be To Do, In Progress, or Done." };
       }
       values[field] = value;
       continue;
@@ -133,7 +133,7 @@ router.put(
     const issue = await Issue.findOneAndUpdate(
       { _id: request.params.id, owner: request.userId },
       values,
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
     if (!issue) {
       return response.status(404).json({ message: "Issue not found." });
