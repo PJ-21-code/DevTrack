@@ -19,6 +19,20 @@ test("GET /api/health reports that the API is healthy", async () => {
   assert.deepEqual(await response.json(), { status: "ok" });
 });
 
+test("serves Swagger UI and the OpenAPI document", async () => {
+  const uiResponse = await request(app).get("/api-docs/");
+  assert.equal(uiResponse.status, 200);
+  assert.match(uiResponse.text, /DevTrack API Documentation/);
+
+  const specResponse = await request(app).get("/api-docs.json");
+  assert.equal(specResponse.status, 200);
+  assert.equal(specResponse.body.openapi, "3.0.3");
+  assert.equal(specResponse.body.components.securitySchemes.bearerAuth.type, "http");
+  assert.ok(specResponse.body.paths["/api/auth/register"]);
+  assert.ok(specResponse.body.paths["/api/issues"]);
+  assert.ok(specResponse.body.paths["/api/issues/{id}"]);
+});
+
 const clientIndex = path.resolve(__dirname, "../../client/dist/index.html");
 if (fs.existsSync(clientIndex)) {
   test("serves the built client for a page request", async () => {

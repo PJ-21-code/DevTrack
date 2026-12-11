@@ -103,6 +103,12 @@ npm --prefix server start
 
 Express serves the generated client from `client/dist` and handles the API on the same origin. Set `PORT` if the default port 5000 is unavailable.
 
+## API documentation
+
+With the backend running, open Swagger UI at [`http://localhost:5000/api-docs`](http://localhost:5000/api-docs). The machine-readable OpenAPI document is available at [`http://localhost:5000/api-docs.json`](http://localhost:5000/api-docs.json).
+
+To try protected endpoints, select **Authorize**, paste only the JWT token into the bearer authorization field, and close the dialog. Swagger UI adds the `Bearer` scheme automatically. Obtain a token from `POST /api/auth/register` or `POST /api/auth/login`.
+
 ## REST API
 
 All endpoints are prefixed with `/api`. Protected routes require `Authorization: Bearer <token>`.
