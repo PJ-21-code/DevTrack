@@ -6,7 +6,7 @@ const columns = [
   { status: "Done", marker: "green" },
 ];
 
-export default function KanbanBoard({ issues, onEdit, onDelete, onStatusChange }) {
+export default function KanbanBoard({ issues, onEdit, onDelete, onStatusChange, pendingStatusIds }) {
   return (
     <section className="kanban-board" aria-label="Issues grouped by status">
       {columns.map(({ status, marker }) => {
@@ -28,6 +28,7 @@ export default function KanbanBoard({ issues, onEdit, onDelete, onStatusChange }
                   onEdit={onEdit}
                   onDelete={onDelete}
                   onStatusChange={onStatusChange}
+                  isStatusSaving={pendingStatusIds.has(issue.id)}
                 />
               ))}
               {columnIssues.length === 0 && <p className="column-empty">No issues here</p>}

@@ -17,8 +17,12 @@ function validateCredentials({ name, email, password }, includeName) {
   if (typeof email !== "string" || !emailPattern.test(email.trim()) || email.trim().length > 254) {
     return "Enter a valid email address.";
   }
-  if (typeof password !== "string" || password.length < 8 || password.length > 72) {
-    return "Password must be between 8 and 72 characters.";
+  if (
+    typeof password !== "string" ||
+    Array.from(password).length < 8 ||
+    Buffer.byteLength(password, "utf8") > 72
+  ) {
+    return "Password must be at least 8 characters and no more than 72 UTF-8 bytes.";
   }
   return null;
 }

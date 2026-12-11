@@ -1,38 +1,50 @@
 # CodeZero development activities
 
-This log records work and checks actually performed in this development session. The implementation and verification were done with CodeZero assistance in the DevTrack checkout; the listed commands and HTTP checks are the independent evidence. Browser workflows remain explicitly unverified.
+This log records five activities supported by the conversation and test/build output. It does not claim user observations, time savings, or browser results that were not recorded.
 
-## 1. Client/server foundation
+## 1. Planning and project foundation
 
-- **CodeZero assistance:** Created the Vite React client, Express server entry points, `/api` proxy, environment example, Node/environment ignores, and `/api/health`.
-- **Independent verification:** Ran `npm --prefix client run build` and `npm --prefix server test`; both succeeded. Started both development servers and requested the Vite root and Express health URL; both returned HTTP 200.
-- **Outcome:** The frontend and health endpoint started and responded. No existing Git configuration or unrelated root files were changed.
+- **Task/objective:** Plan a beginner-friendly MERN issue tracker and create the client/server starting structure.
+- **CodeZero assistance:** Inspected the initial workspace, prepared the phased plan, scaffolded React/Vite and Express, configured the development proxy, and added the API health endpoint.
+- **Files/components affected:** `client/package.json`, `client/index.html`, `client/vite.config.js`, `client/src/main.jsx`, `server/package.json`, `server/src/app.js`, `server/src/server.js`, `.gitignore`, plus the CodeZero plan metadata.
+- **Suggestions accepted, modified, or rejected:** The Vite proxy and separate client/server layout were accepted. The user modified the scope to include a named user, isolated test database, security-limit documentation, and CodeZero activity records; those changes were incorporated. No separate proposal was recorded as rejected.
+- **Independent verification:** Vite production build succeeded; Express health returned HTTP 200; both development servers responded.
+- **Outcome/limitations:** Working scaffolds and health endpoint were established without changing Git configuration. No screenshot was captured.
 
-## 2. Authentication and persistence foundation
+## 2. Authentication and MongoDB integration
 
-- **CodeZero assistance:** Added the named User model, MongoDB connection, bcrypt password hashing, JWT auth middleware, registration/login/session routes, and API error handling.
-- **Independent verification:** Ran `npm.cmd --prefix server test -- test/auth.test.js`; all 8 tests passed, including database-backed registration, duplicate handling, login, and session restoration. The test confirmed the configured database name was exactly `devtrack_test` before cleanup, without printing the connection string.
-- **Outcome:** Registration, login, and session restoration passed against the isolated configured test database. The issue integration suite was not run in this Phase 2 task.
+- **Task/objective:** Add named-user registration, login, session restoration, password hashing, and protected routes.
+- **CodeZero assistance:** Implemented the Mongoose User model, MongoDB startup connection, bcryptjs hashing, JWT creation/verification, auth routes, and shared error handling.
+- **Files/components affected:** `server/src/config/db.js`, `server/src/config/security.js`, `server/src/models/User.js`, `server/src/routes/auth.js`, `server/src/middleware/auth.js`, `server/src/middleware/asyncHandler.js`, `server/src/middleware/errorHandler.js`, `server/src/server.js`, `server/test/auth.test.js`.
+- **Suggestions accepted, modified, or rejected:** The requested `name` field was included. Security review findings were accepted: reject example/short JWT secrets, use a dummy bcrypt comparison for unknown emails, and reject tokens after account deletion. The test database guard was tightened from a generic test-name check to exact `devtrack_test`. No finding from that review was intentionally rejected; the later recommendation for rate limiting is documented as an outstanding production limitation below.
+- **Independent verification:** The Phase 2 auth-only run passed 8 tests against the verified test database; later complete backend runs also passed. Starting Express connected before listening, and its health endpoint returned `status: ok`.
+- **Outcome/limitations:** Auth flows passed HTTP-level tests. Browser login/logout and session refresh behavior were not manually exercised.
 
-## 3. Issue API and ownership
+## 3. Issue API and authorization
 
-- **CodeZero assistance:** Added the Issue model, field validation, REST CRUD routes, owner-scoped lookups, and tests for validation, CRUD, and cross-account isolation.
-- **Independent verification:** `npm.cmd --prefix server test` passed all 17 backend tests, including MongoDB-backed CRUD and cross-user isolation cases. The suite verified the exact `devtrack_test` database before cleanup.
-- **Outcome:** API-level CRUD, validation, and ownership checks passed against the isolated database. Browser workflows remain for frontend verification.
+- **Task/objective:** Implement issue persistence and owner-scoped CRUD with validation.
+- **CodeZero assistance:** Added the Issue schema, CRUD endpoints, validation, serialization, owner checks, and integration tests.
+- **Files/components affected:** `server/src/models/Issue.js`, `server/src/routes/issues.js`, `server/test/issues.test.js`, and API documentation in `README.md`.
+- **Suggestions accepted, modified, or rejected:** The user specified `Low`/`Medium`/`High` and `To Do`/`In Progress`/`Done`; these replaced the earlier proposed enum values. Ownership is derived from the verified token, and submitted owner fields are rejected. No request-body ownership shortcut was retained.
+- **Independent verification:** The complete backend suite passed 17 tests against `devtrack_test`, including CRUD, invalid input/IDs, nonexistent records, and cross-user list/read/update/delete checks.
+- **Outcome/limitations:** API-level persistence and authorization passed. Browser workflows were not part of this verification.
 
-## 4. Dashboard and workflow integration
+## 4. React dashboard and API integration
 
-- **CodeZero assistance:** Built the auth form, dashboard statistics, search/filters, Kanban columns, issue editor/cards, Fetch helper, responsive CSS, and production static-client serving.
-- **Independent verification:** `npm --prefix client run build` succeeded and `npm --prefix client audit` reported zero vulnerabilities. Earlier, the Vite development server responded with HTTP 200. No database-backed browser walkthrough was possible in the current environment.
-- **Outcome:** The React application compiles and the startup smoke check passed; interactive workflows and responsive appearance still need browser verification with MongoDB running.
+- **Task/objective:** Connect the React client to the auth and issue APIs and present the user's work.
+- **CodeZero assistance:** Reused the auth/session and Fetch components, aligned status/priority controls with the backend, added assignee search, and updated dynamic To Do/In Progress/Done statistics.
+- **Files/components affected:** `client/src/components/Dashboard.jsx`, `StatsCards.jsx`, `IssueFilters.jsx`, `KanbanBoard.jsx`, `IssueCard.jsx`, `IssueForm.jsx`, and feature wording in `README.md`. Existing `App.jsx`, `AuthForm.jsx`, and `api.js` were reused.
+- **Suggestions accepted, modified, or rejected:** The exact backend enum values and assignee search requirement were adopted. Drag-and-drop and extra UI libraries remained out of scope.
+- **Independent verification:** Vite built 30 modules successfully. The Vite `/api/health` proxy returned `status: ok`; the backend suite remained green.
+- **Outcome/limitations:** The React bundle and dev proxy work. A browser walkthrough, console inspection, responsive visual review, screenshot, and demo were not performed.
 
-## Independent review
+## 5. Final review, security hardening, and submission records
 
-An independent security review and code review found several issues, which were addressed before completion:
+- **Task/objective:** Address review findings and document actual project setup and verification.
+- **CodeZero assistance:** Coordinated independent security/code reviews, applied findings, checked dependency audits, and prepared testing and project documentation.
+- **Files/components affected:** `server/src/config/security.js`, `server/src/middleware/auth.js`, `server/src/routes/auth.js`, `server/src/routes/issues.js`, `client/src/components/Dashboard.jsx`, `server/src/app.js`, `.gitignore`, `server/.env.example`, `README.md`, `docs/testing.md`, and this file.
+- **Suggestions accepted, modified, or rejected:** Accepted fixes for deleted-user tokens, expired-session 401 handling, missing-asset SPA fallback, production startup instructions, bcrypt's 72-byte UTF-8 password limit, and preventing overlapping status updates in the UI. Replaced the deprecated Mongoose update option after the test runner reported a warning. Mongoose was upgraded to resolve the driver advisory; nodemon was removed in favor of Node's built-in watch mode. Rate limiting was not added: a custom in-memory limiter would not be production-safe across multiple instances, and adding a dependency was outside this lightweight implementation's scope. The lack of automated frontend tests remains documented rather than represented as covered.
+- **Independent verification:** Final backend suite: 18 passed, 0 failed. Client build: success. Server and client dependency audits: 0 vulnerabilities each. The 72-byte password boundary is covered by API tests. Status update serialization is covered by code review and build only, not a browser test. `.env` was not read or modified; Git status showed `server/.env` was not tracked.
+- **Outcome/limitations:** Documentation reports the actual automated results and outstanding browser checks. Authentication rate limiting and automated frontend tests remain outstanding for a public deployment. No productivity metrics or personal learning claims are asserted.
 
-- The API now rejects the example JWT secret and any secret shorter than 32 characters. Login performs a bcrypt comparison against a dummy hash for an unknown email, and protected requests verify that the token's user still exists.
-- Create/edit requests now clear an expired session on HTTP 401, and missing asset paths no longer fall back to the SPA HTML.
-- The README now documents production build/start commands. Backend tests include deleted-account token coverage and are serialized to prevent auth/issue test suites from clearing the same isolated database concurrently.
-- The security review could not run dependency audit itself, so it was checked in this workspace: `npm --prefix server audit` and `npm --prefix client audit` each reported zero vulnerabilities.
-
-Backend authentication and issue integration suites passed against the configured isolated `devtrack_test` database. Browser workflows remain unverified.
+**Developer reflection:** `[Complete with your own notes on what you learned, which CodeZero suggestions helped most, and any changes you would make next. No personal reflection was recorded during implementation.]`

@@ -1,6 +1,6 @@
 const statuses = ["To Do", "In Progress", "Done"];
 
-export default function IssueCard({ issue, onEdit, onDelete, onStatusChange }) {
+export default function IssueCard({ issue, onEdit, onDelete, onStatusChange, isStatusSaving }) {
   return (
     <article className="issue-card">
       <div className="issue-card-topline">
@@ -28,7 +28,11 @@ export default function IssueCard({ issue, onEdit, onDelete, onStatusChange }) {
         </span>
         <label className="status-control">
           <span className="sr-only">Change status for {issue.title}</span>
-          <select value={issue.status} onChange={(event) => onStatusChange(issue, event.target.value)}>
+          <select
+            value={issue.status}
+            onChange={(event) => onStatusChange(issue, event.target.value)}
+            disabled={isStatusSaving}
+          >
             {statuses.map((status) => <option key={status}>{status}</option>)}
           </select>
         </label>

@@ -101,6 +101,16 @@ describe(
       assert.equal(response.status, 401);
     });
 
+    it("accepts a password at bcrypt's 72-byte limit", async () => {
+      const response = await request(app).post("/api/auth/register").send({
+        name: "Unicode User",
+        email: `unicode-${Date.now()}@example.com`,
+        password: "😀".repeat(18),
+      });
+
+      assert.equal(response.status, 201);
+    });
+
     it("restores a valid session and rejects a missing token", async () => {
       const registered = await request(app).post("/api/auth/register").send({
         name: "Session User",
@@ -121,12 +131,24 @@ describe(
 );
 
 it("rejects invalid registration data before accessing the database", async () => {
-  const response = await request(app).post("/api/auth/register").send({
+  const invalidRegistration = await request(app).post("/api/auth/register").send({
     email: "not-an-email",
     password: "short",
   });
+  const longUnicodePassword = "😀".repeat(18) + "A";
+  const oversizedRegistration = await request(app).post("/api/auth/register").send({
+    name: "Unicode User",
+    email: "unicode-too-long@example.com",
+    password: longUnicodePassword,
+  });
+  const oversizedLogin = await request(app).post("/api/auth/login").send({
+    email: "user@example.com",
+    password: longUnicodePassword,
+  });
 
-  assert.equal(response.status, 400);
+  assert.equal(invalidRegistration.status, 400);
+  assert.equal(oversizedRegistration.status, 400);
+  assert.equal(oversizedLogin.status, 400);
 });
 
 it("rejects missing and malformed authentication tokens", async () => {

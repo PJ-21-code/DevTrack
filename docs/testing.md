@@ -1,47 +1,64 @@
 # Testing and verification
 
-## Environment and automated checks
+## Reproduce the checks
 
-Checks below were run in the DevTrack checkout with Node.js v22.19.0. The backend test script is Node's built-in test runner with Supertest requests; database-backed suites use `MONGODB_TEST_URI` only and refuse to run cleanup unless the URI targets the exact `devtrack_test` database.
+Requirements: Node.js 20.19+ and MongoDB Atlas or MongoDB running locally. Install dependencies with `npm install --prefix server` and `npm install --prefix client`. Configure `server/.env` with:
+
+- `MONGODB_URI` for application data.
+- `MONGODB_TEST_URI` targeting a separate database named exactly `devtrack_test`.
+- A private random `JWT_SECRET` of at least 32 characters.
+
+The test suites load `MONGODB_TEST_URI` and check its database path is exactly `devtrack_test` before any destructive cleanup. They never use `MONGODB_URI`. Do not run tests with production data.
+
+Run the backend tests and frontend build:
+
+```powershell
+npm.cmd --prefix server test
+npm.cmd --prefix client run build
+```
+
+The standard npm equivalents are `npm --prefix server test` and `npm --prefix client run build`.
+
+## Automated results
+
+Checks were run in this checkout with Node.js v22.19.0. These are actual results, not estimates:
 
 | Check | Result |
 |---|---|
-| `npm.cmd --prefix server test` | Passed all 17 backend tests, including Phase 2 auth and Phase 3 issue integration cases. No tests failed or skipped; database setup verified the exact `devtrack_test` name before cleanup. |
-| `npm --prefix client run build` | Passed; Vite transformed 30 modules and emitted the production bundle. |
-| `npm --prefix server audit` | 0 vulnerabilities after updating the MongoDB driver chain and removing the vulnerable development watcher dependency. |
-| `npm --prefix client audit` | 0 vulnerabilities. |
-| `npm.cmd --prefix server start` | Connected to MongoDB and logged that the API was listening on port 5000 before the process was stopped. |
-| `GET http://127.0.0.1:5000/api/health` | Returned `status: ok` from the MongoDB-connected Express process. |
-| `GET http://127.0.0.1:5173/` | Returned HTTP 200 while the Vite development server was running. |
+| `npm.cmd --prefix server test` | **18 passed, 0 failed, 0 skipped.** Authentication and issue integration cases connected to `devtrack_test`; the exact database name check ran before cleanup. |
+| `npm.cmd --prefix client run build` | **Passed.** Vite transformed 30 modules and emitted the production bundle. |
+| `npm.cmd --prefix server audit` | **0 vulnerabilities** reported. |
+| `npm.cmd --prefix client audit` | **0 vulnerabilities** reported. |
+| Express startup and `GET /api/health` | Connected to MongoDB before listening; health response returned `status: ok`. |
+| Vite development `/api/health` proxy | Returned `status: ok` through Vite to Express. |
+| Express production static serving | Built client test returned HTTP 200; an absent `.js` asset returned 404 rather than the SPA HTML. |
 
-The authentication API tests cover registration without returning the password hash, duplicate registration, case-insensitive login, invalid credentials, `/auth/me`, invalid registration, and missing, malformed, and expired JWT rejection. Issue tests cover CRUD, defaults, status/priority updates, invalid input and IDs, nonexistent issues, unauthenticated access, and cross-user isolation.
+### Test coverage
 
-## Manual API and application checklist
+- **Authentication:** named user registration, password hash excluded from response, duplicate email, case-insensitive login, invalid credentials and registration, the 72-byte bcrypt password boundary (including multibyte Unicode), session restoration, missing/malformed/expired JWTs, and minimum JWT secret validation.
+- **Issues:** create/list/read/update/delete, default values, status and priority updates, required title and invalid fields, unsupported owner assignment, invalid and nonexistent IDs, unauthenticated access, deleted-account tokens, and cross-user list/read/update/delete isolation.
+- **Security/authorization:** all tests use a valid user token when required; issue queries are owner-scoped; request bodies cannot set or change `owner`; tests assert another user's issue is not exposed or modified.
 
-The auth test setup verifies that `MONGODB_TEST_URI` targets a separate database named exactly `devtrack_test` before clearing its user collection. Use a private random `JWT_SECRET`; do not point automated tests at development data.
+## Manual browser checklist
 
-With the backend and frontend running, verify:
+The following UI behavior is implemented but was not exercised in a browser in this environment. No browser console inspection, screenshot, or deployed demo is available.
 
-- [x] Health endpoint and Vite page respond successfully.
-- [x] Built client is served by Express after the Vite production build.
-- [x] Malformed registration data returns 400.
-- [x] Missing or malformed bearer tokens are rejected with 401.
-- [x] Unauthenticated issue access returns 401.
-- [x] With an authenticated database user, malformed issue IDs and blank issue titles return 400.
-- [x] Register a named user, confirm the password is not returned, reject duplicate email, and sign in with valid credentials.
-- [x] Reject invalid credentials and verify the authenticated `/auth/me` response.
-- [x] Reject missing, malformed, and expired bearer tokens.
-- [ ] Verify logout and session restoration through the browser UI.
-- [ ] Confirm an expired/deleted-account token returns the user to the sign-in screen after issue creation or editing.
-- [x] Create, retrieve, update status/priority, and delete issues through the API.
-- [x] Confirm a second user cannot read, update, or delete another user's issue.
-- [ ] Create issues at each priority and status through the browser; verify they persist after reload.
-- [ ] Edit, change status, assign, and delete issues through the browser.
-- [ ] Search title and description, combine status and priority filters, and clear filters.
-- [ ] Verify all dashboard statistics, loading/empty/error states, and a narrow/mobile viewport in a browser.
+- [ ] Register and sign in from the UI; confirm an invalid login displays a useful error.
+- [ ] Refresh after sign-in and confirm the session is restored; log out and confirm the token/session is cleared.
+- [ ] Create an issue using each priority and status; verify it appears in the right column and totals update.
+- [ ] Edit title, description, assignee, status, and priority; reload and confirm persistence.
+- [ ] Delete an issue and verify the confirmation prompt and updated counts.
+- [ ] Search by title, description, and assignee; combine status and priority filters; clear filters.
+- [ ] Verify empty, loading, success, and API error states.
+- [ ] Check the browser console/network panel for errors and failed API requests.
+- [ ] Check desktop and mobile-width layouts.
+- [ ] Capture a genuine dashboard screenshot in `docs/screenshots/` and provide a demo URL only if one is actually available.
 
-The unchecked items require a reachable database and/or browser-based manual verification and remain outstanding in this environment.
+## Known issues and limitations
 
-## Limitations
-
-Phase 2 authentication and Phase 3 issue CRUD/ownership tests connected to the verified `devtrack_test` database and passed. Browser-based workflows remain unverified. The runnable API guard/validation cases, built-client Express fallback check, and both dev-server startup smoke checks were run. No screenshot has been captured; add a genuine screenshot to `docs/screenshots/` after a database-backed browser run. Do not mark the unchecked steps complete until they are actually tested.
+- Automated backend integration and production build checks passed, but browser interactions above remain unverified.
+- There is no automated frontend test suite; UI behavior is covered only by the manual checklist above. Status controls are disabled while a save is in flight to prevent overlapping status requests, but this was verified by code review/build rather than a browser workflow.
+- Login and registration have no rate limiting. Before public deployment, add throttling appropriate to the deployment topology; an in-memory per-process limit is insufficient for multiple instances.
+- JWTs are stored in `localStorage`; successful XSS could expose them. The app avoids injecting untrusted HTML, but production still requires HTTPS and XSS prevention.
+- There is no token revocation, refresh token, password recovery, MFA, role system, or Google OAuth.
+- No screenshot or deployed demo is included. Do not mark manual checklist items complete without performing them.

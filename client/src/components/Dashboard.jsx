@@ -15,6 +15,7 @@ export default function Dashboard({ session, onLogout }) {
   const [priorityFilter, setPriorityFilter] = useState("");
   const [formIssue, setFormIssue] = useState(undefined);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [pendingStatusIds, setPendingStatusIds] = useState(() => new Set());
 
   useEffect(() => {
     let active = true;
@@ -87,6 +88,8 @@ export default function Dashboard({ session, onLogout }) {
   }
 
   async function changeStatus(issue, nextStatus) {
+    if (pendingStatusIds.has(issue.id)) return;
+    setPendingStatusIds((current) => new Set(current).add(issue.id));
     try {
       const { issue: updatedIssue } = await apiRequest(`/issues/${issue.id}`, {
         token: session.token,
@@ -97,6 +100,12 @@ export default function Dashboard({ session, onLogout }) {
       setNotice("Issue status updated.");
     } catch (error) {
       handleRequestError(error);
+    } finally {
+      setPendingStatusIds((current) => {
+        const next = new Set(current);
+        next.delete(issue.id);
+        return next;
+      });
     }
   }
 
@@ -217,6 +226,7 @@ export default function Dashboard({ session, onLogout }) {
             onEdit={openEditForm}
             onDelete={deleteIssue}
             onStatusChange={changeStatus}
+            pendingStatusIds={pendingStatusIds}
           />
         )}
       </div>
