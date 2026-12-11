@@ -1,7 +1,7 @@
 const cards = [
   { key: "total", label: "Total issues", color: "slate" },
   { key: "toDo", label: "To Do", color: "blue" },
-  { key: "inProgress", label: "In progress", color: "amber" },
+  { key: "inProgress", label: "In Progress", color: "amber" },
   { key: "done", label: "Done", color: "green" },
 ];
 
