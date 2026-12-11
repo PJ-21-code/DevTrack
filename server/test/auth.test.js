@@ -4,6 +4,7 @@ process.env.JWT_SECRET = "test-only-secret-for-devtrack-auth-tests";
 
 const assert = require("node:assert/strict");
 const { after, before, describe, it } = require("node:test");
+const jwt = require("jsonwebtoken");
 const mongoose = require("mongoose");
 const request = require("supertest");
 const app = require("../src/app");
@@ -12,14 +13,23 @@ const connectDB = require("../src/config/db");
 const { isJwtSecretConfigured } = require("../src/config/security");
 
 const testDatabaseUri = process.env.MONGODB_TEST_URI;
+
+function isDevTrackTestDatabase(uri) {
+  try {
+    const databaseName = decodeURIComponent(new URL(uri).pathname.replace(/^\/+|\/+$/g, ""));
+    return databaseName === "devtrack_test";
+  } catch {
+    return false;
+  }
+}
+
 describe(
   "authentication API",
   { skip: testDatabaseUri ? false : "Set MONGODB_TEST_URI to an isolated test database." },
   () => {
     before(async () => {
-      const databaseName = new URL(testDatabaseUri).pathname;
-      if (!/test/i.test(databaseName)) {
-        throw new Error("MONGODB_TEST_URI must use a database name containing 'test'.");
+      if (!isDevTrackTestDatabase(testDatabaseUri)) {
+        throw new Error("MONGODB_TEST_URI must target the devtrack_test database.");
       }
 
       await connectDB(testDatabaseUri);
@@ -120,13 +130,22 @@ it("rejects invalid registration data before accessing the database", async () =
 });
 
 it("rejects missing and malformed authentication tokens", async () => {
+  const expiredToken = jwt.sign(
+    {},
+    process.env.JWT_SECRET,
+    { subject: "507f1f77bcf86cd799439011", expiresIn: -1 }
+  );
   const missing = await request(app).get("/api/auth/me");
   const malformed = await request(app)
     .get("/api/auth/me")
     .set("Authorization", "Bearer not-a-valid-token");
+  const expired = await request(app)
+    .get("/api/auth/me")
+    .set("Authorization", `Bearer ${expiredToken}`);
 
   assert.equal(missing.status, 401);
   assert.equal(malformed.status, 401);
+  assert.equal(expired.status, 401);
 });
 
 it("rejects the example JWT secret and secrets shorter than 32 characters", () => {

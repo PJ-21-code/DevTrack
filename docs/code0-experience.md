@@ -1,6 +1,6 @@
 # CodeZero development activities
 
-This log records work and checks actually performed in this development session. The implementation and verification were done with CodeZero assistance in the DevTrack checkout; the listed commands and HTTP checks are the independent evidence. Database-backed workflows remain explicitly unverified.
+This log records work and checks actually performed in this development session. The implementation and verification were done with CodeZero assistance in the DevTrack checkout; the listed commands and HTTP checks are the independent evidence. Issue/browser workflows remain explicitly unverified.
 
 ## 1. Client/server foundation
 
@@ -11,8 +11,8 @@ This log records work and checks actually performed in this development session.
 ## 2. Authentication and persistence foundation
 
 - **CodeZero assistance:** Added the named User model, MongoDB connection, bcrypt password hashing, JWT auth middleware, registration/login/session routes, and API error handling.
-- **Independent verification:** Backend tests passed for malformed registration data, missing/malformed tokens, and health. The MongoDB-backed registration/login/session cases were skipped because no isolated test URI or local MongoDB server was available.
-- **Outcome:** The auth API and integration cases are implemented, but actual persistent account creation and login still need a configured test database.
+- **Independent verification:** Ran `npm.cmd --prefix server test -- test/auth.test.js`; all 8 tests passed, including database-backed registration, duplicate handling, login, and session restoration. The test confirmed the configured database name was exactly `devtrack_test` before cleanup, without printing the connection string.
+- **Outcome:** Registration, login, and session restoration passed against the isolated configured test database. The issue integration suite was not run in this Phase 2 task.
 
 ## 3. Issue API and ownership
 
@@ -35,4 +35,4 @@ An independent security review and code review found several issues, which were 
 - The README now documents production build/start commands. Backend tests include deleted-account token coverage and are serialized to prevent auth/issue test suites from clearing the same isolated database concurrently.
 - The security review could not run dependency audit itself, so it was checked in this workspace: `npm --prefix server audit` and `npm --prefix client audit` each reported zero vulnerabilities.
 
-The database-backed tests and browser workflows remain unverified because no isolated MongoDB test database was available.
+Issue CRUD/ownership integration tests and browser workflows remain unverified in this Phase 2 run. Authentication integration tests used the configured isolated `devtrack_test` database.

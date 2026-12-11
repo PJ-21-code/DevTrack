@@ -93,7 +93,7 @@ npm --prefix server test
 npm --prefix client run build
 ```
 
-Set `MONGODB_TEST_URI` to an isolated database whose name contains `test` to enable registration, login, persistence, CRUD, and ownership tests. Test setup clears test collections. Without that configuration, MongoDB-dependent suites are intentionally skipped; see [the testing record and manual checklist](docs/testing.md).
+Set `MONGODB_TEST_URI` to an isolated database named exactly `devtrack_test` to enable registration, login, persistence, CRUD, and ownership tests. Test setup verifies this exact database name before clearing test collections. Without that configuration, MongoDB-dependent suites are intentionally skipped; see [the testing record and manual checklist](docs/testing.md).
 
 Development activities performed with CodeZero, independent checks, and outcomes are recorded in [the CodeZero experience log](docs/code0-experience.md). The `docs/screenshots/` directory is reserved for a genuine application screenshot; none is included until one has been captured.
 

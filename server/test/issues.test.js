@@ -14,14 +14,22 @@ const User = require("../src/models/User");
 
 const testDatabaseUri = process.env.MONGODB_TEST_URI;
 
+function isDevTrackTestDatabase(uri) {
+  try {
+    const databaseName = decodeURIComponent(new URL(uri).pathname.replace(/^\/+|\/+$/g, ""));
+    return databaseName === "devtrack_test";
+  } catch {
+    return false;
+  }
+}
+
 describe(
   "issues API",
   { skip: testDatabaseUri ? false : "Set MONGODB_TEST_URI to an isolated test database." },
   () => {
     before(async () => {
-      const databaseName = new URL(testDatabaseUri).pathname;
-      if (!/test/i.test(databaseName)) {
-        throw new Error("MONGODB_TEST_URI must use a database name containing 'test'.");
+      if (!isDevTrackTestDatabase(testDatabaseUri)) {
+        throw new Error("MONGODB_TEST_URI must target the devtrack_test database.");
       }
 
       await connectDB(testDatabaseUri);
